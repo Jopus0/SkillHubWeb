@@ -14,7 +14,7 @@
   let tasks = { year: 2027, unit: 'повт', days: {} };
   let progress = loadProgress();
   let viewYear = 2027;
-  let viewMonth = 0; // 0 = Jan
+  let viewMonth = 0;
   let selectedDate = '2027-01-01';
 
   function loadProgress() {
@@ -49,12 +49,23 @@
     return `${d} ${MONTHS_GEN[m - 1]} ${y}`;
   }
 
+  function formatNum(n) {
+    return Number(n || 0).toLocaleString('ru-RU');
+  }
+
   function getDayStatus(ds, dayTask, actual, todayStr) {
     if (!dayTask || dayTask.target <= 0) return 'rest';
     if (actual >= dayTask.target) return 'done';
     if (actual > 0) return 'partial';
     if (ds < todayStr) return 'missed';
     return 'upcoming';
+  }
+
+  function notifyResize() {
+    try {
+      const h = document.documentElement.scrollHeight;
+      window.parent.postMessage({ type: 'skillhub:resize', height: h }, '*');
+    } catch {}
   }
 
   function render() {
@@ -64,7 +75,6 @@
 
     const todayStr = getTodayStr();
     const firstDay = new Date(viewYear, viewMonth, 1);
-    // Monday-first offset: JS getDay() -> Sun=0..Sat=6
     const offset = (firstDay.getDay() + 6) % 7;
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
@@ -74,12 +84,18 @@
       grid.appendChild(empty);
     }
 
+    let monthPlanned = 0;
+    let monthDone = 0;
+
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${viewYear}-${pad(viewMonth + 1)}-${pad(d)}`;
       const dayTask = tasks.days[ds];
       const target = dayTask ? Number(dayTask.target) || 0 : 0;
       const actual = Number(progress[ds]) || 0;
       const status = getDayStatus(ds, dayTask, actual, todayStr);
+
+      if (target > 0) monthPlanned += target;
+      monthDone += actual;
 
       const cell = document.createElement('button');
       cell.type = 'button';
@@ -91,18 +107,16 @@
       if (ds === selectedDate) cell.classList.add('selected');
 
       const taskText = target > 0
-        ? (actual > 0 ? `${actual}/${target}` : `${target} ${tasks.unit}`)
-        : 'Отдых';
+        ? (actual > 0 ? `${actual}/${target}` : `${target}`)
+        : 'отдых';
 
-      const metaText = target > 0 && dayTask
-        ? (dayTask.type === 'deload' ? `разгр. ${dayTask.note}` : dayTask.note)
-        : '';
+      const badge = target > 0 && dayTask.type === 'deload' ? '<div class="day-badge">разгр.</div>' : '';
 
       cell.innerHTML = `
         <div class="day-num">${d}</div>
         <div>
           <div class="day-task">${taskText}</div>
-          ${metaText ? `<div class="day-meta">${metaText}</div>` : ''}
+          ${badge}
         </div>
       `;
 
@@ -115,6 +129,8 @@
     }
 
     renderEditor();
+    renderProgressBars(monthPlanned, monthDone);
+    notifyResize();
   }
 
   function renderEditor() {
@@ -126,9 +142,9 @@
     const sub = document.getElementById('editorSub');
     if (target > 0) {
       const kind = dayTask.type === 'deload' ? ' (разгрузка)' : '';
-      sub.textContent = `План: ${target} ${tasks.unit}${kind} · подходы: ${dayTask.note}`;
+      sub.textContent = `План: ${target} ${tasks.unit}${kind}`;
     } else {
-      sub.textContent = 'День отдыха (при желании можно внести число)';
+      sub.textContent = 'День отдыха';
     }
 
     const input = document.getElementById('repInput');
@@ -137,6 +153,26 @@
 
     const doneBtn = document.getElementById('doneBtn');
     doneBtn.style.display = target > 0 ? 'inline-flex' : 'none';
+  }
+
+  function renderProgressBars(monthPlanned, monthDone) {
+    const mPct = monthPlanned > 0 ? Math.min(100, Math.round((monthDone / monthPlanned) * 100)) : 0;
+    document.getElementById('monthProgLabel').textContent = `За ${MONTHS_RU[viewMonth].toLowerCase()}`;
+    document.getElementById('monthProgPct').textContent = `${mPct}%`;
+    document.getElementById('monthProgFill').style.width = `${mPct}%`;
+    document.getElementById('monthProgSub').textContent = `${formatNum(monthDone)} / ${formatNum(monthPlanned)} ${tasks.unit}`;
+
+    let yearPlanned = 0;
+    let yearDone = 0;
+    Object.keys(tasks.days).forEach((ds) => {
+      const t = Number(tasks.days[ds].target) || 0;
+      if (t > 0) yearPlanned += t;
+      yearDone += Number(progress[ds]) || 0;
+    });
+    const yPct = yearPlanned > 0 ? Math.min(100, Math.round((yearDone / yearPlanned) * 1000) / 10) : 0;
+    document.getElementById('yearProgPct').textContent = `${yPct}%`;
+    document.getElementById('yearProgFill').style.width = `${Math.min(100, yPct)}%`;
+    document.getElementById('yearProgSub').textContent = `${formatNum(yearDone)} / ${formatNum(yearPlanned)} ${tasks.unit}`;
   }
 
   function setValue(val) {
@@ -176,11 +212,11 @@
     document.getElementById('repInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') setValue(e.target.value);
     });
+    window.addEventListener('resize', notifyResize);
   }
 
   async function init() {
     bindEvents();
-    // Support pre-injected tasks when bundled inside single-file preview
     if (window.__SKILL_TASKS__) {
       tasks = window.__SKILL_TASKS__;
     } else {

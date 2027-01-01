@@ -4,6 +4,8 @@
   "icon": "💪",
   "accent": "#10b981",
   "subtitle": "План 2027 · через день",
+  "storageKey": "skillhub_progress_push_ups",
   "entry": "skills/push_ups/skill.html",
+  "tasksPath": "skills/push_ups/tasks/2027.json",
   "tasksFile": "tasks/2027.json"
 }

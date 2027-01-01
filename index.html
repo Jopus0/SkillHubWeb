@@ -9,15 +9,22 @@
 <body>
   <header class="header">
     <div class="header-inner">
-      <button id="backBtn" class="back-btn" type="button">← Назад</button>
-      <div id="headerTitle" class="brand">SkillHub</div>
+      <div class="header-left">
+        <button id="backBtn" class="back-btn" type="button">← Назад</button>
+        <div id="logoMark" class="logo-mark">◈</div>
+        <div class="brand-wrap">
+          <div id="headerTitle" class="brand">SkillHub</div>
+          <div id="headerSub" class="brand-sub">Личный хаб прогресса · 2027</div>
+        </div>
+      </div>
+      <div id="datePill" class="date-pill">2027</div>
     </div>
   </header>
 
   <main class="container">
     <section id="hubView"></section>
     <section id="skillView" style="display:none;">
-      <iframe id="skillFrame" class="skill-frame" title="Навык"></iframe>
+      <iframe id="skillFrame" class="skill-frame" title="Навык" scrolling="no"></iframe>
     </section>
   </main>
 
