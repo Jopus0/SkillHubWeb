@@ -40,9 +40,7 @@
     return `${y}-${m}-${d}`;
   }
 
-  function pad(n) {
-    return String(n).padStart(2, '0');
-  }
+  function pad(n) { return String(n).padStart(2, '0'); }
 
   function formatDateRu(ds) {
     const [y, m, d] = ds.split('-').map(Number);
@@ -109,7 +107,6 @@
       const taskText = target > 0
         ? (actual > 0 ? `${actual}/${target}` : `${target}`)
         : 'отдых';
-
       const badge = target > 0 && dayTask.type === 'deload' ? '<div class="day-badge">разгр.</div>' : '';
 
       cell.innerHTML = `
@@ -119,12 +116,10 @@
           ${badge}
         </div>
       `;
-
       cell.addEventListener('click', () => {
         selectedDate = ds;
         render();
       });
-
       grid.appendChild(cell);
     }
 
@@ -185,22 +180,21 @@
     saveProgress();
     render();
     try {
-      window.parent.postMessage({ type: 'skillhub:progress-updated', skillId: 'push_ups' }, '*');
+      window.parent.postMessage({
+        type: 'skillhub:progress-updated',
+        skillId: 'push_ups',
+        date: selectedDate,
+        value: clean,
+      }, '*');
     } catch {}
   }
 
   function bindEvents() {
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      if (viewMonth > 0) {
-        viewMonth--;
-        render();
-      }
+      if (viewMonth > 0) { viewMonth--; render(); }
     });
     document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      if (viewMonth < 11) {
-        viewMonth++;
-        render();
-      }
+      if (viewMonth < 11) { viewMonth++; render(); }
     });
     document.getElementById('saveBtn').addEventListener('click', () => {
       setValue(document.getElementById('repInput').value);
@@ -213,6 +207,12 @@
       if (e.key === 'Enter') setValue(e.target.value);
     });
     window.addEventListener('resize', notifyResize);
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'skillhub:reload-progress') {
+        progress = loadProgress();
+        render();
+      }
+    });
   }
 
   async function init() {

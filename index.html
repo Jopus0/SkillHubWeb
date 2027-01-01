@@ -17,7 +17,13 @@
           <div id="headerSub" class="brand-sub">Личный хаб прогресса · 2027</div>
         </div>
       </div>
-      <div id="datePill" class="date-pill">2027</div>
+      <div class="header-right">
+        <button id="syncBtn" class="sync-btn" type="button" title="Синхронизация с Cloudflare D1">
+          <span class="sync-dot"></span>
+          <span id="syncBtnText">Облако</span>
+        </button>
+        <div id="datePill" class="date-pill">2027</div>
+      </div>
     </div>
   </header>
 
@@ -27,6 +33,26 @@
       <iframe id="skillFrame" class="skill-frame" title="Навык" scrolling="no"></iframe>
     </section>
   </main>
+
+  <!-- Minimal Cloud Sync / Login Modal -->
+  <div id="syncModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">Облачные сохранения (D1)</h3>
+        <button id="syncCloseBtn" class="modal-close" type="button">×</button>
+      </div>
+      <p id="syncModalDesc" class="modal-desc">
+        Введи пароль (<code>APP_PASSWORD</code> из настроек Cloudflare Pages), чтобы синхронизировать прогресс между устройствами.
+      </p>
+      <input id="syncPassInput" class="modal-input" type="password" placeholder="Пароль доступа" autocomplete="current-password" />
+      <div id="syncStatusText" class="modal-status"></div>
+      <div class="modal-actions">
+        <button id="syncLogoutBtn" class="m-btn danger" type="button" style="display:none;margin-right:auto;">Выйти</button>
+        <button id="syncNowBtn" class="m-btn" type="button" style="display:none;">Обновить</button>
+        <button id="syncLoginBtn" class="m-btn primary" type="button">Войти</button>
+      </div>
+    </div>
+  </div>
 
   <script src="hub.js"></script>
 </body>
