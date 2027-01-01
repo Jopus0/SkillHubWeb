@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Отжимания — 2027</title>
+  <link rel="stylesheet" href="skill.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="month-bar">
+      <button id="prevMonthBtn" class="nav-btn" type="button" aria-label="Предыдущий месяц">‹</button>
+      <div id="monthTitle" class="month-title">Январь 2027</div>
+      <button id="nextMonthBtn" class="nav-btn" type="button" aria-label="Следующий месяц">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div id="calendarGrid" class="calendar-grid"></div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background: #10b981"></span>Выполнено</span>
+      <span class="legend-item"><span class="dot" style="background: #f59e0b"></span>Частично</span>
+      <span class="legend-item"><span class="dot" style="background: #f43f5e"></span>Не выполнено</span>
+      <span class="legend-item"><span class="dot" style="background: rgba(148,163,184,0.2)"></span>Отдых / впереди</span>
+    </div>
+
+    <div id="editorPanel" class="editor-panel">
+      <div class="editor-info">
+        <div id="editorDate" class="editor-date">Выберите день</div>
+        <div id="editorSub" class="editor-sub"></div>
+      </div>
+      <div class="editor-controls">
+        <input id="repInput" class="rep-input" type="number" min="0" step="1" placeholder="0" />
+        <button id="saveBtn" class="btn btn-save" type="button">Сохранить</button>
+        <button id="doneBtn" class="btn btn-done" type="button">Выполнено</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="skill.js"></script>
+</body>
+</html>

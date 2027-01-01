@@ -1,0 +1,9 @@
+{
+  "id": "push_ups",
+  "name": "Отжимания",
+  "icon": "💪",
+  "accent": "#10b981",
+  "subtitle": "План 2027 · через день",
+  "entry": "skills/push_ups/skill.html",
+  "tasksFile": "tasks/2027.json"
+}
